@@ -52,6 +52,38 @@ class UIManager {
         document.getElementById('advancedBtn').addEventListener('click', () => {
             this.menuSystem.toggleAdvancedMenu();
         });
+
+
+        const generateShapeBtn = document.getElementById('generateShape');
+        if (generateShapeBtn) {
+            generateShapeBtn.addEventListener('click', () => {
+                const shapeType = document.getElementById('shapeType').value.toLowerCase();
+                // Fix: Use correct ID for pin mode
+                const pinMode = document.getElementById('pinMode').value.toLowerCase();
+                const shapeConfig = { type: shapeType, pinMode };
+                
+                // Add shape-specific parameters
+                if (shapeType === 'rope') {
+                    shapeConfig.length = parseInt(document.getElementById('ropeLength').value) || 15;
+                } else if (shapeType === 'box') {
+                    shapeConfig.width = parseInt(document.getElementById('boxWidth').value) || 100;
+                    shapeConfig.height = parseInt(document.getElementById('boxHeight').value) || 100;
+                } else if (shapeType === 'circle') {
+                    shapeConfig.radius = parseInt(document.getElementById('circleRadius').value) || 60;
+                } else if (shapeType === 'bridge') {
+                    shapeConfig.width = parseInt(document.getElementById('bridgeWidth').value) || 200;
+                } else if (shapeType === 'grid') {
+                    shapeConfig.width = parseInt(document.getElementById('gridWidth').value) || 10;
+                    shapeConfig.height = parseInt(document.getElementById('gridHeight').value) || 8;
+                    shapeConfig.spacing = parseInt(document.getElementById('gridSpacing').value) || 15;
+                }
+                
+                // Fix: Directly set the shape configuration on the tool system
+                this.physicsSystem.toolSystem.setShapeToolConfig(shapeConfig);
+                this.physicsSystem.setTool('shape');
+            });
+        }
+        
     }
     
     setupAccordionMenu() {

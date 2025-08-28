@@ -49,6 +49,7 @@ class PhysicsSystem {
         // Initialize systems that depend on the above
         this.inputManager = new InputManager(canvas, this);
         this.toolSystem = new ToolSystem(this);
+        this.shapeGenerator = new ShapeGenerator(this);
         this.renderSystem = new RenderSystem(canvas, canvas.getContext('2d'), this);
         
         // Set mouse reference after inputManager is created
@@ -696,20 +697,24 @@ update() {
         this.toolSystem.setTool(tool);
     }
     
+
+    
+    generateShapeAtPosition(x, y, shapeConfig) {
+        // Use the provided config or get it from the tool system
+        const config = shapeConfig || this.toolSystem.currentShapeConfig;
+        
+        if (!config) {
+            console.warn('PhysicsSystem: No shape tool configuration set');
+            return;
+        }
+        
+        this.shapeGenerator.generateShapeAtPosition(x, y, config);
+    }
+
     setShapeTool(shapeConfig) {
-        this.toolSystem.setCurrentShapeTool(shapeConfig);
+        this.toolSystem.setShapeToolConfig(shapeConfig);
     }
-    
-    generateShapeAtPosition(x, y) {
-        if (!this.toolSystem.currentShapeTool) return;
-        
-        const { type, settings } = this.toolSystem.currentShapeTool;
-        
-        // This will be implemented in the ShapeGenerator module
-        // For now, we'll keep a placeholder
-        console.log(`Generating ${type} at position (${x}, ${y}) with settings:`, settings);
-    }
-    
+
     // Pause/Resume methods
     pause() {
         this.isPaused = true;

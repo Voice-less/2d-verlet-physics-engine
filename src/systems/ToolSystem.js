@@ -88,10 +88,14 @@ class ToolSystem {
         
         const tool = this.tools.get(this.currentTool);
         if (tool && tool.handleMouseDown) {
+            // For shape tool, ensure it has access to the current configuration
+            if (this.currentTool === 'shape' && !tool.currentShapeConfig && this.currentShapeConfig) {
+                tool.currentShapeConfig = this.currentShapeConfig;
+            }
             tool.handleMouseDown(x, y);
         }
     }
-    
+   
     handleMouseMove(x, y) {
         const tool = this.tools.get(this.currentTool);
         if (tool && tool.handleMouseMove) {
@@ -143,8 +147,13 @@ class ToolSystem {
     getTool(toolName) {
         return this.tools.get(toolName);
     }
-    
-    setCurrentShapeTool(shapeConfig) {
-        this.currentShapeTool = shapeConfig;
+
+    setShapeToolConfig(shapeConfig) {
+        const shapeTool = this.getTool('shape');
+        if (shapeTool) {
+            shapeTool.setShapeConfig(shapeConfig);
+        }
+        this.currentShapeToolConfig = shapeConfig;
     }
+
 }
