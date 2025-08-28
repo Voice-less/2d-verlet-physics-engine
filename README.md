@@ -2,6 +2,10 @@
 
 A simple 2D physics engine using Verlet integration.
 
+You can view and test this project live at:
+
+👉 **[https://Voice-less.github.io/2d-verlet-physics-engine](https://Voice-less.github.io/2d-verlet-physics-engine)**
+
 ## To run this project:
 
 1.  Open the `index.html` file in your web browser.
