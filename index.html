@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verlet Physics Sandbox</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="simulation-area">
+        <canvas id="physicsCanvas"></canvas>
+        <div class="title-overlay">Verlet Physics Sandbox</div>
+        <div class="cursor-info" id="cursorInfo">Cursor Size: 30</div>
+    </div>
+    
+    <div class="controls-area">
+        <div class="tool-buttons">
+            <button class="tool-btn active" data-tool="particle" title="Place Particle">
+                <span class="key">1</span>
+                <span class="icon">•</span>
+            </button>
+            <button class="tool-btn" data-tool="stick" title="Create Stick">
+                <span class="key">2</span>
+                <span class="icon">—</span>
+            </button>
+            <button class="tool-btn" data-tool="pin" title="Pin/Unpin">
+                <span class="key">3</span>
+                <span class="icon">⚫</span>
+            </button>
+            <button class="tool-btn" data-tool="cut" title="Cut Stick">
+                <span class="key">4</span>
+                <span class="icon">✂</span>
+            </button>
+            <button class="tool-btn" data-tool="drag" title="Drag">
+                <span class="key">5</span>
+                <span class="icon">↕</span>
+            </button>
+            <button class="tool-btn" data-tool="cloth" title="Create Cloth">
+                <span class="key">6</span>
+                <span class="icon">⊞</span>
+            </button>
+            <button class="tool-btn" data-tool="shape" title="Shape Tool">
+                <span class="key">7</span>
+                <span class="icon">⬟</span>
+            </button>
+            <button class="tool-btn" data-tool="wind" title="Wind Tool">
+                <span class="key">8</span>
+                <span class="icon">💨</span>
+            </button>
+            <button class="tool-btn" data-tool="attract" title="Attract Tool">
+                <span class="key">9</span>
+                <span class="icon">⬅</span>
+            </button>
+            <button class="tool-btn" data-tool="repel" title="Repel Tool">
+                <span class="key">0</span>
+                <span class="icon">➡</span>
+            </button>
+            <button class="tool-btn" data-tool="explosion" title="Explosion Tool">
+                <span class="key">-</span>
+                <span class="icon">💥</span>
+            </button>
+            <button class="tool-btn" data-tool="vortex" title="Vortex Tool">
+                <span class="key">=</span>
+                <span class="icon">🌀</span>
+            </button>
+            <button class="tool-btn" data-tool="mass" title="Mass Tool">
+                <span class="key">M</span>
+                <span class="icon">⚖</span>
+            </button>
+            <button class="tool-btn" data-tool="spring" title="Create Spring">
+                <span class="key">S</span>
+                <span class="icon">⧗</span>
+            </button>
+            <button class="tool-btn" data-tool="selection" title="Select Multiple">
+                <span class="key">G</span>
+                <span class="icon">⬜</span>
+            </button>
+        </div>
+        <div class="action-buttons">
+            <button id="clearBtn" title="Clear All">Clear</button>
+            <button id="demoBtn" title="Load Demo">Demo</button>
+            <button id="pauseBtn" title="Pause/Resume">Pause</button>          
+            <button id="advancedBtn" title="Advanced Controls">⋮</button>
+        </div>
+        
+        <div class="quick-guide">
+            <span class="key">1-7</span> Tools
+            <span class="key">8-=</span> Forces
+            <span class="key">Scroll</span> Cursor
+            <span class="key">Click</span> Action
+        </div>
+    </div>
+    
+    <div class="advanced-menu" id="advancedMenu">
+        <div class="menu-header">
+            <h3>Advanced Controls</h3>
+            <div class="header-controls">
+                <button id="menuPinBtn" class="menu-pin-btn" title="Pin Menu">📌</button>
+                <button id="closeMenu" class="close-btn">×</button>
+            </div>
+        </div>
+        
+        <div class="menu-content">
+            <!-- Physics Section -->
+            <div class="menu-section">
+                <div class="section-header" data-section="physics">
+                    <h4 class="section-title">Physics</h4>
+                    <span class="section-arrow">▶</span>
+                </div>
+                <div class="section-content" id="physics-content">
+                    <div class="section-inner">
+                        <div class="control-group">
+                            <label for="gravitySlider">Gravity</label>
+                            <input type="range" id="gravitySlider" min="0" max="2" step="0.1" value="0.5">
+                            <span id="gravityValue">0.5</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="frictionSlider">Friction</label>
+                            <input type="range" id="frictionSlider" min="0.9" max="1" step="0.01" value="0.99">
+                            <span id="frictionValue">0.99</span>
+                        </div>
+                        
+                        <div class="advanced-physics">
+                            <h5>Advanced Physics</h5>
+                            
+                            <div class="control-group">
+                                <label for="windXSlider">Wind X</label>
+                                <input type="range" id="windXSlider" min="-1" max="1" step="0.05" value="0">
+                                <span id="windXValue">0</span>
+                            </div>
+                            
+                            <div class="control-group">
+                                <label for="windYSlider">Wind Y</label>
+                                <input type="range" id="windYSlider" min="-1" max="1" step="0.05" value="0">
+                                <span id="windYValue">0</span>
+                            </div>
+                            
+                            <div class="control-group">
+                                <label for="airResistanceSlider">Air Resistance</label>
+                                <input type="range" id="airResistanceSlider" min="0.9" max="1" step="0.001" value="0.995">
+                                <span id="airResistanceValue">0.995</span>
+                            </div>
+                            
+                            <div class="control-group">
+                                <label for="stiffnessSlider">Constraint Stiffness</label>
+                                <input type="range" id="stiffnessSlider" min="0.1" max="1" step="0.05" value="0.5">
+                                <span id="stiffnessValue">0.5</span>
+                            </div>
+                            
+                            <div class="control-group">
+                                <label for="dampingSlider">Global Damping</label>
+                                <input type="range" id="dampingSlider" min="0.9" max="1" step="0.005" value="0.99">
+                                <span id="dampingValue">0.99</span>
+                            </div>
+                            
+                            <div class="toggle-group">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="showWind" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <label for="showWind" class="toggle-label">Show Wind</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Collision Detection Section -->
+            <div class="menu-section">
+                <div class="section-header" data-section="collision">
+                    <h4 class="section-title">Collision Detection</h4>
+                    <span class="section-arrow">▶</span>
+                </div>
+                <div class="section-content" id="collision-content">
+                    <div class="section-inner">
+                        <div class="toggle-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="enableCollision" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <label for="enableCollision" class="toggle-label">Enable Collisions</label>
+                        </div>
+                        <div class="control-group">
+                            <label for="restitutionSlider">Restitution (Bounciness)</label>
+                            <input type="range" id="restitutionSlider" min="0" max="1" step="0.05" value="0.1">
+                            <span id="restitutionValue">0.1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Springs Section -->
+            <div class="menu-section">
+                <div class="section-header" data-section="springs">
+                    <h4 class="section-title">Springs</h4>
+                    <span class="section-arrow">▶</span>
+                </div>
+                <div class="section-content" id="springs-content">
+                    <div class="section-inner">
+                        <div class="control-group">
+                            <label for="springStiffnessSlider">Stiffness</label>
+                            <input type="range" id="springStiffnessSlider" min="0" max="1.5" step="0.05" value="0.5">
+                            <span id="springStiffnessValue">0.5</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="springDampingSlider">Damping</label>
+                            <input type="range" id="springDampingSlider" min="0" max="1" step="0.01" value="0.1">
+                            <span id="springDampingValue">0.1</span>
+                        </div>
+                        <div class="info-text">
+                            <p>Spring Tool: Click two particles to connect with a spring</p>
+                            <p>Stiffness: How strong the spring is</p>
+                            <p>Damping: How quickly the spring stops oscillating</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Visual Effects Section -->
+            <div class="menu-section">
+                <div class="section-header" data-section="visual">
+                    <h4 class="section-title">Visual Effects</h4>
+                    <span class="section-arrow">▶</span>
+                </div>
+                <div class="section-content" id="visual-content">
+                    <div class="section-inner">
+                        <div class="toggle-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="showTrails" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <label for="showTrails" class="toggle-label">Particle Trails</label>
+                        </div>
+                        <div class="toggle-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="showStress" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <label for="showStress" class="toggle-label">Stress Visualization</label>
+                        </div>
+                        <div class="toggle-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="showGrid">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <label for="showGrid" class="toggle-label">Background Grid</label>
+                        </div>
+                        <div class="toggle-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="showForces">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <label for="showForces" class="toggle-label">Force Indicators</label>
+                        </div>
+                        <div class="toggle-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="showForceFields" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <label for="showForceFields" class="toggle-label">Force Fields</label>
+                        </div>
+                        
+                        <div class="control-group" id="trailLengthGroup">
+                            <label for="trailLength">Trail Length</label>
+                            <input type="range" id="trailLength" min="5" max="50" value="20">
+                            <span id="trailLengthValue">20</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cloth Generator Section -->
+            <div class="menu-section">
+                <div class="section-header" data-section="cloth">
+                    <h4 class="section-title">Cloth Generator</h4>
+                    <span class="section-arrow">▶</span>
+                </div>
+                <div class="section-content" id="cloth-content">
+                    <div class="section-inner">
+                        <div class="control-group">
+                            <label for="clothWidth">Width</label>
+                            <input type="range" id="clothWidth" min="5" max="30" value="15">
+                            <span id="clothWidthValue">15</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="clothHeight">Height</label>
+                            <input type="range" id="clothHeight" min="5" max="20" value="10">
+                            <span id="clothHeightValue">10</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="clothSpacing">Spacing</label>
+                            <input type="range" id="clothSpacing" min="10" max="25" value="15">
+                            <span id="clothSpacingValue">15</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="pinningMode">Pinning</label>
+                            <select id="pinningMode">
+                                <option value="top">Top Row</option>
+                                <option value="corners">Corners</option>
+                                <option value="every-other">Every Other</option>
+                                <option value="none">None</option>
+                            </select>
+                        </div>
+                        <button id="applyClothSettings" class="apply-btn">Apply Settings</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Save/Load Section -->
+            <div class="menu-section">
+                <div class="section-header" data-section="saveload">
+                    <h4 class="section-title">Save/Load</h4>
+                    <span class="section-arrow">▶</span>
+                </div>
+                <div class="section-content" id="saveload-content">
+                    <div class="section-inner">
+                        <div class="save-slots">
+                            <div class="slot-row">
+                                <button class="slot-btn" data-slot="1">Slot 1</button>
+                                <button class="load-btn" data-slot="1">Load</button>
+                            </div>
+                            <div class="slot-row">
+                                <button class="slot-btn" data-slot="2">Slot 2</button>
+                                <button class="load-btn" data-slot="2">Load</button>
+                            </div>
+                            <div class="slot-row">
+                                <button class="slot-btn" data-slot="3">Slot 3</button>
+                                <button class="load-btn" data-slot="3">Load</button>
+                            </div>
+                        </div>
+                        
+                        <div class="file-operations">
+                            <button id="exportBtn" class="file-btn">Export JSON</button>
+                            <button id="importBtn" class="file-btn">Import JSON</button>
+                            <input type="file" id="fileInput" accept=".json" style="display: none;">
+                        </div>
+                        
+                        <div class="presets">
+                            <h5>Presets</h5>
+                            <button class="preset-btn" data-preset="flag">Hanging Flag</button>
+                            <button class="preset-btn" data-preset="curtain">Torn Curtain</button>
+                            <button class="preset-btn" data-preset="bridge">Cloth Bridge</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Shape Generators Section -->
+            <div class="menu-section">
+                <div class="section-header" data-section="shapes">
+                    <h4 class="section-title">Shape Generators</h4>
+                    <span class="section-arrow">▶</span>
+                </div>
+                <div class="section-content" id="shapes-content">
+                    <div class="section-inner">
+                        <div class="shape-controls">
+                            <div class="control-group">
+                                <label for="shapeType">Shape</label>
+                                <select id="shapeType">
+                                    <option value="rope">Rope</option>
+                                    <option value="box">Box</option>
+                                    <option value="circle">Circle</option>
+                                    <option value="bridge">Bridge</option>
+                                    <option value="ragdoll">Ragdoll</option>
+                                    <option value="grid">Grid</option>
+                                </select>
+                            </div>
+                            
+                            <div class="control-group" id="ropeControls">
+                                <label for="ropeLength">Length</label>
+                                <input type="range" id="ropeLength" min="5" max="30" value="15">
+                                <span id="ropeLengthValue">15</span>
+                            </div>
+                            
+                            <div class="control-group" id="boxControls" style="display: none;">
+                                <label for="boxWidth">Width</label>
+                                <input type="range" id="boxWidth" min="50" max="200" value="100">
+                                <span id="boxWidthValue">100</span>
+                            </div>
+                            
+                            <div class="control-group" id="boxHeightControls" style="display: none;">
+                                <label for="boxHeight">Height</label>
+                                <input type="range" id="boxHeight" min="50" max="200" value="100">
+                                <span id="boxHeightValue">100</span>
+                            </div>
+                            
+                            <div class="control-group" id="circleControls" style="display: none;">
+                                <label for="circleRadius">Radius</label>
+                                <input type="range" id="circleRadius" min="30" max="100" value="60">
+                                <span id="circleRadiusValue">60</span>
+                            </div>
+                            
+                            <div class="control-group" id="bridgeControls" style="display: none;">
+                                <label for="bridgeWidth">Width</label>
+                                <input type="range" id="bridgeWidth" min="100" max="300" value="200">
+                                <span id="bridgeWidthValue">200</span>
+                            </div>
+                            
+                            <div class="control-group" id="gridControls" style="display: none;">
+                                <label for="gridWidth">Width</label>
+                                <input type="range" id="gridWidth" min="5" max="20" value="10">
+                                <span id="gridWidthValue">10</span>
+                            </div>
+                            
+                            <div class="control-group" id="gridHeightControls" style="display: none;">
+                                <label for="gridHeight">Height</label>
+                                <input type="range" id="gridHeight" min="5" max="15" value="8">
+                                <span id="gridHeightValue">8</span>
+                            </div>
+                            
+                            <div class="control-group" id="gridSpacingControls" style="display: none;">
+                                <label for="gridSpacing">Spacing</label>
+                                <input type="range" id="gridSpacing" min="10" max="25" value="15">
+                                <span id="gridSpacingValue">15</span>
+                            </div>
+                            
+                            <div class="control-group">
+                                <label for="pinMode">Pin Mode</label>
+                                <select id="pinMode">
+                                    <option value="none">None</option>
+                                    <option value="top">Top</option>
+                                    <option value="corners">Corners</option>
+                                    <option value="every-other">Every Other</option>
+                                </select>
+                            </div>
+                            
+                            <button id="generateShape" class="apply-btn">Generate Shape</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Instructions Section -->
+            <div class="menu-section">
+                <div class="section-header" data-section="instructions">
+                    <h4 class="section-title">Instructions</h4>
+                    <span class="section-arrow">▶</span>
+                </div>
+                <div class="section-content" id="instructions-content">
+                    <div class="section-inner">
+                        <ul class="info-list">
+                            <li><strong>Particle:</strong> Click to add particles</li>
+                            <li><strong>Stick:</strong> Click two particles to connect</li>
+                            <li><strong>Pin:</strong> Click particles to pin/unpin</li>
+                            <li><strong>Cut:</strong> Click near sticks to cut</li>
+                            <li><strong>Drag:</strong> Click and drag particles</li>
+                            <li><strong>Cloth:</strong> Drag to create cloth</li>
+                            <li><strong>Wind:</strong> Click and drag to create wind</li>
+                            <li><strong>Attract:</strong> Click to place attraction field</li>
+                            <li><strong>Repel:</strong> Click to place repulsion field</li>
+                            <li><strong>Explosion:</strong> Click to create explosion</li>
+                            <li><strong>Vortex:</strong> Click to place vortex field</li>
+                            <li><strong>Scroll:</strong> Adjust cursor size</li>
+                            <li><strong>Mass:</strong> Click and drag on particles to adjust mass</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="src/core/Particle.js"></script>
+    <script src="src/core/Constraint.js"></script>
+    <script src="src/core/Spring.js"></script>
+    <script src="src/core/Cloth.js"></script>
+    <script src="src/core/PhysicsEngine.js"></script>
+    <script src="src/core/CollisionSystem.js"></script>
+    <script src="src/systems/InputManager.js"></script>
+    <script src="src/systems/ToolSystem.js"></script>
+    <script src="src/systems/RenderSystem.js"></script>
+    <script src="src/utils/VisualEffects.js"></script>
+    <script src="src/utils/SaveLoadSystem.js"></script>
+    <script src="src/utils/PresetManager.js"></script>
+    <script src="src/utils/PhysicsControls.js"></script>
+    <script src="src/utils/MathUtils.js"></script>
+    <script src="src/utils/ForceTools.js"></script>
+    <script src="src/utils/UndoRedoSystem.js"></script>
+    <script src="src/tools/BaseTool.js"></script>
+    <script src="src/tools/SpringTool.js"></script>
+    <script src="src/tools/ParticleTool.js"></script>
+    <script src="src/tools/StickTool.js"></script>
+    <script src="src/tools/PinTool.js"></script>
+    <script src="src/tools/CutTool.js"></script>
+    <script src="src/tools/DragTool.js"></script>
+    <script src="src/tools/ClothTool.js"></script>
+    <script src="src/tools/ShapeTool.js"></script>
+    <script src="src/tools/MassTool.js"></script>
+    <script src="src/tools/forces/ForceTool.js"></script>
+    <script src="src/tools/forces/WindTool.js"></script>
+    <script src="src/tools/forces/AttractTool.js"></script>
+    <script src="src/tools/forces/RepelTool.js"></script>
+    <script src="src/tools/forces/ExplosionTool.js"></script>
+    <script src="src/tools/forces/VortexTool.js"></script>
+    <script src="src/tools/SelectionTool.js"></script>
+    <script src="src/ui/ControlPanel.js"></script>
+    <script src="src/ui/HUD.js"></script>
+    <script src="src/ui/MenuSystem.js"></script>
+    <script src="src/ui/UIManager.js"></script>
+    <script src="src/systems/PhysicsSystem.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
